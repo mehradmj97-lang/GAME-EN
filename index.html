@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mehrad Game</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b4bdb">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mehrad Game">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d1d1f;--muted:#6b6b70;--accent:#5b4bdb;--ok:#1f9d55;--bad:#d64545;--line:#e3e0d8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--card:#232328;--text:#f2f2f4;--muted:#9a9aa3;--accent:#8b7dff;--ok:#3ecf7d;--bad:#ff6b6b;--line:#35353c}}
+:root[data-theme="dark"]{--bg:#17171a;--card:#232328;--text:#f2f2f4;--muted:#9a9aa3;--accent:#8b7dff;--ok:#3ecf7d;--bad:#ff6b6b;--line:#35353c}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:420px;margin:0 auto;padding:20px 16px}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:15px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 16px;text-align:center}
+.emoji{font-size:84px;line-height:1.1}
+.fa{color:var(--muted);margin:6px 0 14px;font-size:17px}
+.word{direction:ltr;font-size:44px;font-weight:700;letter-spacing:6px;min-height:56px}
+.word .gap{color:var(--accent);border-bottom:4px solid var(--accent);padding:0 6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+button{font:inherit;font-size:30px;font-weight:700;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button:active{transform:scale(.97)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.msg{min-height:26px;margin-top:14px;font-size:18px}
+.next{margin-top:8px;font-size:18px;background:var(--accent);border-color:var(--accent);color:#fff;width:100%}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="direction:ltr;text-align:center;margin:0;font-size:32px;color:var(--accent)">Mehrad Game</h1>
+  <div style="text-align:center;color:var(--muted);margin:4px 0 18px">بازی با حروف انگلیسی</div>
+  <div class="top"><span id="round"></span><span id="score"></span></div>
+  <div class="card" id="game">
+    <div class="emoji" id="emoji"></div>
+    <div class="fa" id="fa"></div>
+    <div class="word" id="word"></div>
+    <div class="opts" id="opts"></div>
+    <div class="msg" id="msg"></div>
+    <button class="next hide" id="next">بعدی</button>
+  </div>
+  <div class="card hide" id="end">
+    <div class="emoji">🏆</div>
+    <h2 id="final"></h2>
+    <button class="next" id="again">دوباره بازی کن</button>
+  </div>
+</div>
+<script>
+const WORDS=[["🍎","APPLE","سیب"],["🍞","BREAD","نان"],["👦","BOY","پسر"],["🚗","CAR","ماشین"],["🚪","DOOR","در"],["🥚","EGG","تخم‌مرغ"],["🚜","FARM","مزرعه"],["👨‍👩‍👧","FAMILY","خانواده"],["👧","GIRL","دختر"],["🎩","HAT","کلاه"],["🇮🇷","IRAN","ایران"],["🇯🇵","JAPAN","ژاپن"],["🔪","KNIFE","چاقو"],["💡","LAMP","چراغ"],["👨","MAN","مرد"],["👩‍⚕️","NURSE","پرستار"],["🍊","ORANGE","پرتقال"],["🖊️","PEN","خودکار"],["🤫","QUIET","ساکت"],["🏞️","RIVER","رودخانه"],["🛋️","SOFA","مبل"],["🐯","TIGER","ببر"],["☂️","UMBRELLA","چتر"],["🚐","VAN","ون"],["🪟","WINDOW","پنجره"],["🦊","FOX","روباه"],["💛","YELLOW","زرد"],["🦓","ZEBRA","گورخر"]];
+const ROUNDS=WORDS.length;
+let order,i,score,answered;
+const $=id=>document.getElementById(id);
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(){order=shuffle(WORDS).slice(0,ROUNDS);i=0;score=0;$("end").classList.add("hide");$("game").classList.remove("hide");show()}
+function show(){
+  answered=false;
+  const [e,w,f]=order[i];
+  const pos=Math.floor(Math.random()*w.length);
+  const right=w[pos];
+  $("emoji").textContent=e;$("fa").textContent=f;
+  $("word").innerHTML=w.split("").map((c,k)=>k===pos?'<span class="gap">&nbsp;&nbsp;</span>':c).join("");
+  const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(c=>c!==right);
+  const opts=shuffle([right,...shuffle(letters).slice(0,3)]);
+  $("opts").innerHTML="";
+  opts.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>pick(b,c,right,w,pos);$("opts").appendChild(b)});
+  $("msg").textContent="";$("next").classList.add("hide");
+  $("round").textContent="سؤال "+(i+1)+" از "+ROUNDS;$("score").textContent="امتیاز: "+score;
+}
+function pick(b,c,right,w,pos){
+  if(answered)return;answered=true;
+  [...$("opts").children].forEach(x=>{if(x.textContent===right)x.classList.add("ok")});
+  if(c===right){score++;$("msg").textContent="آفرین! ✅"}else{b.classList.add("bad");$("msg").textContent="جواب درست: "+right}
+  $("word").textContent=w;
+  $("score").textContent="امتیاز: "+score;
+  $("next").textContent=i===ROUNDS-1?"نتیجه":"بعدی";
+  $("next").classList.remove("hide");
+}
+$("next").onclick=()=>{if(i===ROUNDS-1){$("game").classList.add("hide");$("end").classList.remove("hide");$("final").textContent=score+" از "+ROUNDS+" امتیاز گرفتی!"}else{i++;show()}};
+$("again").onclick=start;
+start();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>

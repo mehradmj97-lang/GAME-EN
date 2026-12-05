@@ -1,0 +1,16 @@
+{
+  "name": "mehrad-game",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "mkdir -p www assets && cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png www/ && cp icon-source.png assets/icon.png"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}
